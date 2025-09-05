@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discord Login</title>
+  <style>
+    body {
+      background: #2c2f33;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    .card {
+      background: #23272a;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      width: 320px;
+    }
+    button {
+      background: #5865f2;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #4752c4;
+    }
+    #token {
+      word-break: break-all;
+      font-size: 12px;
+      margin-top: 15px;
+      color: #99aab5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Welcome</h1>
+    <p>Login using Discord</p>
+    <button onclick="loginWithDiscord()">Login with Discord</button>
+    <p id="status"></p>
+    <p id="token"></p>
+  </div>
+
+  <script>
+    // Replace with your Discord application's Client ID
+    const CLIENT_ID = "1413410834033676401";  
+    const REDIRECT_URI = window.location.origin + window.location.pathname; 
+    const AUTH_URL = "https://discord.com/api/oauth2/authorize";
+    const RESPONSE_TYPE = "token";
+    const SCOPE = "identify email";
+
+    function loginWithDiscord() {
+      window.location.href = `${AUTH_URL}?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(
+        REDIRECT_URI
+      )}&response_type=${RESPONSE_TYPE}&scope=${encodeURIComponent(SCOPE)}`;
+    }
+
+    // Handle redirect back from Discord
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const accessToken = fragment.get("access_token");
+
+    if (accessToken) {
+      document.getElementById("status").textContent = "Login Successful ✅";
+      document.getElementById("token").textContent = "Access Token: " + accessToken;
+    }
+  </script>
+</body>
+  </html>
