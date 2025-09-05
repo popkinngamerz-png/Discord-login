@@ -1,80 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Discord Login</title>
-  <style>
-    body {
-      background: #2c2f33;
-      color: white;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-      font-family: Arial, sans-serif;
-      text-align: center;
-    }
-    .card {
-      background: #23272a;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-      width: 320px;
-    }
-    button {
-      background: #5865f2;
-      color: white;
-      border: none;
-      padding: 12px 24px;
-      font-size: 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: 0.3s;
-    }
-    button:hover {
-      background: #4752c4;
-    }
-    #token {
-      word-break: break-all;
-      font-size: 12px;
-      margin-top: 15px;
-      color: #99aab5;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discord Login App</title>
+<style>
+  body { margin:0; font-family: Arial,sans-serif; background:#fafafa; color:#333; }
+  .center { display:flex; justify-content:center; align-items:center; height:100vh; flex-direction:column; }
+  .login-card { background:#23272a; padding:30px; border-radius:12px; text-align:center; color:white; }
+  button { background:#5865f2; color:white; border:none; padding:12px 24px; border-radius:8px; cursor:pointer; font-size:16px; transition:0.3s; }
+  button:hover { background:#4752c4; }
+  #app { display:none; }
+  /* App interface like Instagram */
+  .topbar { display:flex; align-items:center; padding:10px 20px; background:white; box-shadow:0 1px 3px rgba(0,0,0,0.1); position:sticky; top:0; z-index:10; }
+  .topbar img { width:40px; height:40px; border-radius:50%; margin-right:10px; }
+  .topbar span { font-weight:bold; }
+  .feed { max-width:500px; margin:20px auto; }
+  .post { background:white; border:1px solid #ddd; border-radius:8px; margin-bottom:20px; overflow:hidden; }
+  .post img { width:100%; display:block; }
+  .post .content { padding:10px; }
+  .post .username { font-weight:bold; margin-bottom:5px; }
+</style>
 </head>
 <body>
-  <div class="card">
+
+<div id="login" class="center">
+  <div class="login-card">
     <h1>Welcome</h1>
     <p>Login using Discord</p>
     <button onclick="loginWithDiscord()">Login with Discord</button>
-    <p id="status"></p>
-    <p id="token"></p>
   </div>
+</div>
 
-  <script>
-    // Replace with your Discord application's Client ID
-    const CLIENT_ID = "1413410834033676401";  
-    const REDIRECT_URI = window.location.origin + window.location.pathname; 
-    const AUTH_URL = "https://discord.com/api/oauth2/authorize";
-    const RESPONSE_TYPE = "token";
-    const SCOPE = "identify email";
+<div id="app">
+  <div class="topbar">
+    <img id="user-avatar" src="" alt="Avatar">
+    <span id="user-name"></span>
+  </div>
+  <div class="feed" id="feed">
+    <!-- Sample posts -->
+    <div class="post">
+      <img src="https://picsum.photos/500/300?random=1" alt="Post">
+      <div class="content">
+        <div class="username">user1</div>
+        <div class="text">This is a sample post!</div>
+      </div>
+    </div>
+    <div class="post">
+      <img src="https://picsum.photos/500/300?random=2" alt="Post">
+      <div class="content">
+        <div class="username">user2</div>
+        <div class="text">Another cool post!</div>
+      </div>
+    </div>
+  </div>
+</div>
 
-    function loginWithDiscord() {
-      window.location.href = `${AUTH_URL}?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(
-        REDIRECT_URI
-      )}&response_type=${RESPONSE_TYPE}&scope=${encodeURIComponent(SCOPE)}`;
-    }
+<script>
+const CLIENT_ID = "141341083403"; // Replace with your Discord Client ID
+const REDIRECT_URI = window.location.origin + window.location.pathname;
+const AUTH_URL = "https://discord.com/api/oauth2/authorize";
+const RESPONSE_TYPE = "token";
+const SCOPE = "identify email";
 
-    // Handle redirect back from Discord
-    const fragment = new URLSearchParams(window.location.hash.slice(1));
-    const accessToken = fragment.get("access_token");
+function loginWithDiscord() {
+  window.location.href = `${AUTH_URL}?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(
+    REDIRECT_URI
+  )}&response_type=${RESPONSE_TYPE}&scope=${encodeURIComponent(SCOPE)}`;
+}
 
-    if (accessToken) {
-      document.getElementById("status").textContent = "Login Successful ✅";
-      document.getElementById("token").textContent = "Access Token: " + accessToken;
-    }
-  </script>
+// Check for access token in URL
+const fragment = new URLSearchParams(window.location.hash.slice(1));
+const accessToken = fragment.get("access_token");
+
+if (accessToken) {
+  fetch("https://discord.com/api/users/@me", {
+    headers: { Authorization: `Bearer ${accessToken}` }
+  })
+  .then(res => res.json())
+  .then(data => {
+    // Hide login, show app
+    document.getElementById("login").style.display = "none";
+    document.getElementById("app").style.display = "block";
+
+    // Set user info
+    document.getElementById("user-avatar").src = `https://cdn.discordapp.com/avatars/${data.id}/${data.avatar}.png?size=128`;
+    document.getElementById("user-name").textContent = `${data.username}#${data.discriminator}`;
+  })
+  .catch(err => console.error(err));
+}
+</script>
+
 </body>
-  </html>
+      </html>
